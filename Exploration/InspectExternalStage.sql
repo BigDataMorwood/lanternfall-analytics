@@ -46,3 +46,40 @@ FROM @LANTERNFALL.RAW.LANTERNFALL_S3_STAGE
     PATTERN => '.*dungeon_catalogue_A[.]jsonl'
 )
 LIMIT 5;
+
+
+
+
+
+
+
+
+SELECT
+    TYPEOF($1)      AS DATA_TYPE,
+    OBJECT_KEYS($1) AS JSON_KEYS,
+    $1              AS RAW_DATA
+FROM @LANTERNFALL.RAW.LANTERNFALL_S3_STAGE
+(
+    FILE_FORMAT => 'LANTERNFALL.RAW.FF_JSON',
+    -- PATTERN => '.*dungeon_catalogue(_.+)?[.]jsonl'
+    -- PATTERN => '.*character_registry(_.+)?[.]jsonl'
+    -- PATTERN => '.*encounters(_.+)?[.]jsonl'
+)
+LIMIT 5;
+
+
+
+-- See that something has been loaded
+SELECT *
+FROM LANTERNFALL.RAW.GUILD_MEMBERSHIP;
+SELECT count(*)
+FROM LANTERNFALL.RAW.character_registry;
+SELECT count(*)
+FROM LANTERNFALL.RAW.dungeon_catalogue;
+SELECT count(*)
+FROM LANTERNFALL.RAW.encounter_service;
+
+
+
+SELECT *
+FROM LANTERNFALL.RAW.encounter_service;
