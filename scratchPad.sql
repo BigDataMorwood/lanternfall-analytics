@@ -1,0 +1,33 @@
+DIM_CHARACTER
+DIM_CLASS
+DIM_REGION
+DIM_DUNGEON
+DIM_BOSS
+DIM_GUILD
+DIM_GUILD_EVENT_TYPE
+DIM_DIFFICULTY
+DIM_ENCOUNTER_OUTCOME
+DIM_PATCH
+DIM_DATE
+DIM_TIME
+
+FACT_CHARACTER_STATE_CHANGE
+FACT_DUNGEON_RECOMMENDED_LEVEL
+FACT_GUILD_MEMBERSHIP_EVENT
+FACT_ENCOUNTER
+FACT_ENCOUNTER_PARTICIPATION;
+
+SELECT * FROM LANTERNFALL.RAW.VW_CHARACTER_REGISTRY;
+
+
+
+DIM_CLASS
+Class_KEY int
+Class_ID varchar
+Class_Descrtiption varchar
+date_inserted timestamp_ntz,
+date_updated timestamp_ntz,
+source_file varchar,
+source_row_number int,
+file_content_key varchar,
+file_modified timestamp_ntz

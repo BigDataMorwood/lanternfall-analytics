@@ -1,0 +1,55 @@
+USE ROLE SYSADMIN;
+
+use Lanternfall.dwh;
+
+
+CREATE TABLE IF NOT EXISTS LANTERNFALL.DWH.DIM_REGION
+(
+    REGION_KEY          INT AUTOINCREMENT START 10 INCREMENT 1 ORDER
+                       NOT NULL,
+    REGION_ID           VARCHAR NOT NULL,
+    REGION_NAME         VARCHAR NOT NULL,
+
+    DATE_INSERTED      TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
+    DATE_UPDATED       TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
+
+    SOURCE_FILE        VARCHAR,
+    SOURCE_ROW_NUMBER  INT,
+    FILE_CONTENT_KEY   VARCHAR,
+    FILE_MODIFIED      TIMESTAMP_NTZ,
+
+    CONSTRAINT PK_DIM_REGION PRIMARY KEY (REGION_KEY)
+)
+COMMENT = 'Regions, initially inferred from character_registry data';
+
+
+-- Initial seeding
+MERGE INTO LANTERNFALL.DWH.DIM_REGION AS TARGET
+USING
+(
+    SELECT
+        COLUMN1::INT     AS REGION_KEY,
+        COLUMN2::VARCHAR AS REGION_ID,
+        COLUMN3::VARCHAR AS REGION_NAME
+    FROM VALUES
+        (-1, '__UNKNOWN__',        '[unknown]'),
+        (-2, '__NOT_APPLICABLE__', '[not applicable]')
+) AS SOURCE
+    ON TARGET.REGION_KEY = SOURCE.REGION_KEY
+
+WHEN NOT MATCHED THEN
+    INSERT
+    (
+        REGION_KEY,
+        REGION_ID,
+        REGION_NAME
+    )
+    VALUES
+    (
+        SOURCE.REGION_KEY,
+        SOURCE.REGION_ID,
+        SOURCE.REGION_NAME
+    );
+
+
+    select * from lanternfall.dwh.dim_REGION;

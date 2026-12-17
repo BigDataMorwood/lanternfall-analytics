@@ -5,3 +5,9 @@ CREATE SCHEMA IF NOT EXISTS LANTERNFALL.RAW
 
 CREATE SCHEMA IF NOT EXISTS LANTERNFALL.STAGING
     COMMENT = 'Typed and standardised source data extracted from RAW';
+
+CREATE SCHEMA IF NOT EXISTS LANTERNFALL.DWH
+    COMMENT = 'DIM and FACT tables. Ready for querying';
+
+CREATE SCHEMA IF NOT EXISTS LANTERNFALL.REPORTING
+    COMMENT = 'Queries over DWH that answer business questions.';
