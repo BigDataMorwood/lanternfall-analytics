@@ -12,6 +12,7 @@ as
             DUNGEON_ID,
             DUNGEON_NAME,
             RECOMMENDED_LEVEL,
+            CONVERT_TIMEZONE('UTC', UPDATED_AT) as VALID_FROM,
             SOURCE_FILE,
             SOURCE_ROW_NUMBER,
             FILE_CONTENT_KEY,
@@ -20,9 +21,8 @@ as
     
         QUALIFY ROW_NUMBER() OVER
         (
-            PARTITION BY BOSS_ID
+            PARTITION BY BOSS_ID, UPDATED_AT
             ORDER BY
-                UPDATED_AT DESC NULLS LAST,
                 FILE_MODIFIED DESC NULLS LAST,
                 LOAD_TIME DESC NULLS LAST,
                 SOURCE_FILE,

@@ -47,8 +47,13 @@ AS
         e.load_time
     FROM cte_encounters e
     
-    left join lanternfall.dwh.dim_boss db
-        on e.boss_id = db.boss_id
+    LEFT JOIN LANTERNFALL.DWH.DIM_BOSS db
+        ON e.BOSS_ID = db.BOSS_ID
+        AND e.STARTED_AT_UTC >= db.VALID_FROM
+        AND (
+            e.STARTED_AT_UTC < db.VALID_TO
+            OR db.VALID_TO IS NULL
+        )    
     left join lanternfall.dwh.dim_dungeon ddun
         on db.dungeon_id = ddun.dungeon_id
     left join lanternfall.dwh.dim_difficulty ddif
