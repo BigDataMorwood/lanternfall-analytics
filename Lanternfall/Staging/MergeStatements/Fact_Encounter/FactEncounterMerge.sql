@@ -1,7 +1,6 @@
 USE ROLE SYSADMIN;
 
-select * from LANTERNFALL.STAGING.VW_FACT_ENCOUNTER;
-
+use schema LANTERNFALL.STAGING;
 
 MERGE INTO LANTERNFALL.DWH.FACT_ENCOUNTER AS TARGET
     USING LANTERNFALL.STAGING.VW_FACT_ENCOUNTER_ACCEPTED AS SOURCE
@@ -84,3 +83,20 @@ MERGE INTO LANTERNFALL.DWH.FACT_ENCOUNTER AS TARGET
             SOURCE.FILE_MODIFIED,
             SOURCE.LOAD_TIME
         );
+
+
+------------------------------------------------------------
+-- EXCEPTION RESOLUTION
+--
+-- Execute only after the FACT_ENCOUNTER MERGE succeeds.
+-- Resolve previously detected issues that no longer exist
+-- and whose associated encounters have been accepted
+-- and successfully loaded into the warehouse.
+------------------------------------------------------------
+UPDATE LANTERNFALL.ERROR.DATA_QUALITY_EXCEPTION AS TARGET
+SET
+    STATUS = 'RESOLVED',
+    RESOLVED_AT = CURRENT_TIMESTAMP()
+FROM LANTERNFALL.STAGING.VW_FACT_ENCOUNTER_EXCEPTION_RESOLUTIONS AS SOURCE
+WHERE TARGET.EXCEPTION_KEY = SOURCE.EXCEPTION_KEY
+    AND TARGET.STATUS = 'OPEN';
