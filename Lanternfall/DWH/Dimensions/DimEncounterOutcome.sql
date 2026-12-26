@@ -1,0 +1,53 @@
+use role Sysadmin;
+
+use Lanternfall.dwh;
+
+CREATE TABLE IF NOT EXISTS LANTERNFALL.DWH.DIM_ENCOUNTER_OUTCOME
+(
+    OUTCOME_KEY           INT AUTOINCREMENT START 10 INCREMENT 1 ORDER
+                                NOT NULL,
+    OUTCOME_ID            VARCHAR NOT NULL,
+    OUTCOME_NAME            VARCHAR NOT NULL,
+    
+    DATE_INSERTED      TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
+    DATE_UPDATED       TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
+
+    SOURCE_FILE        VARCHAR,
+    SOURCE_ROW_NUMBER  INT,
+    FILE_CONTENT_KEY   VARCHAR,
+    FILE_MODIFIED      TIMESTAMP_NTZ,
+
+    CONSTRAINT DIM_ENCOUNTER_OUTCOME PRIMARY KEY (OUTCOME_KEY)
+)
+COMMENT = 'Encounter Outcomes, initially inferred from encounter_service data';
+
+
+-- Initial seeding
+MERGE INTO LANTERNFALL.DWH.DIM_ENCOUNTER_OUTCOME AS TARGET
+USING
+(
+    SELECT
+        COLUMN1::INT     AS OUTCOME_KEY,
+        COLUMN2::VARCHAR AS OUTCOME_ID,
+        COLUMN3::VARCHAR AS OUTCOME_NAME
+    FROM VALUES
+        (-1, '__UNKNOWN__',        '[unknown]'),
+        (-2, '__NOT_APPLICABLE__', '[not applicable]')
+) AS SOURCE
+    ON TARGET.OUTCOME_KEY = SOURCE.OUTCOME_KEY
+
+WHEN NOT MATCHED THEN
+    INSERT
+    (
+        OUTCOME_KEY,
+        OUTCOME_ID,
+        OUTCOME_NAME
+    )
+    VALUES
+    (
+        SOURCE.OUTCOME_KEY,
+        SOURCE.OUTCOME_ID,
+        SOURCE.OUTCOME_NAME
+    );
+
+    select * from lanternfall.dwh.DIM_ENCOUNTER_OUTCOME;

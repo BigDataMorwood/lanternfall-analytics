@@ -1,0 +1,54 @@
+USE ROLE SYSADMIN;
+
+use Lanternfall.dwh;
+
+CREATE TABLE IF NOT EXISTS LANTERNFALL.DWH.DIM_CLASS
+(
+    CLASS_KEY          INT AUTOINCREMENT START 10 INCREMENT 1 ORDER
+                       NOT NULL,
+    CLASS_ID           VARCHAR NOT NULL,
+    CLASS_NAME         VARCHAR NOT NULL,
+
+    DATE_INSERTED      TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
+    DATE_UPDATED       TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
+
+    SOURCE_FILE        VARCHAR,
+    SOURCE_ROW_NUMBER  INT,
+    FILE_CONTENT_KEY   VARCHAR,
+    FILE_MODIFIED      TIMESTAMP_NTZ,
+
+    CONSTRAINT PK_DIM_CLASS PRIMARY KEY (CLASS_KEY)
+)
+COMMENT = 'Character classes, initially inferred from character_registry data';
+
+
+-- Initial seeding
+MERGE INTO LANTERNFALL.DWH.DIM_CLASS AS TARGET
+USING
+(
+    SELECT
+        COLUMN1::INT     AS CLASS_KEY,
+        COLUMN2::VARCHAR AS CLASS_ID,
+        COLUMN3::VARCHAR AS CLASS_NAME
+    FROM VALUES
+        (-1, '__UNKNOWN__',        '[unknown]'),
+        (-2, '__NOT_APPLICABLE__', '[not applicable]')
+) AS SOURCE
+    ON TARGET.CLASS_KEY = SOURCE.CLASS_KEY
+
+WHEN NOT MATCHED THEN
+    INSERT
+    (
+        CLASS_KEY,
+        CLASS_ID,
+        CLASS_NAME
+    )
+    VALUES
+    (
+        SOURCE.CLASS_KEY,
+        SOURCE.CLASS_ID,
+        SOURCE.CLASS_NAME
+    );
+
+
+    select * from lanternfall.dwh.dim_class;

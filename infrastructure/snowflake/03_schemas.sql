@@ -11,3 +11,6 @@ CREATE SCHEMA IF NOT EXISTS LANTERNFALL.DWH
 
 CREATE SCHEMA IF NOT EXISTS LANTERNFALL.REPORTING
     COMMENT = 'Queries over DWH that answer business questions.';
+
+CREATE SCHEMA IF NOT EXISTS LANTERNFALL.ERROR
+    COMMENT = 'Validation and ingestion error logging';

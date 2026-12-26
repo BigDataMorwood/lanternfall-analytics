@@ -1,0 +1,51 @@
+USE ROLE SYSADMIN;
+
+USE SCHEMA LANTERNFALL.ERROR;
+
+CREATE TABLE IF NOT EXISTS LANTERNFALL.ERROR.DATA_QUALITY_EXCEPTION
+(
+    -- Exception identity
+    EXCEPTION_KEY       INTEGER AUTOINCREMENT START 1 INCREMENT 1
+                        NOT NULL,
+
+    -- Affected objects and business identity
+    TARGET_TABLE        VARCHAR NOT NULL,
+    SOURCE_TABLE        VARCHAR NOT NULL,
+    BUSINESS_KEY        VARCHAR,
+    COLUMN_NAME         VARCHAR,
+
+    -- Validation details
+    RULE_CODE           VARCHAR NOT NULL,
+    SEVERITY            VARCHAR NOT NULL,
+    ERROR_MESSAGE       VARCHAR NOT NULL,
+
+    -- Original source data
+    RECORD_DATA         VARIANT,
+
+    -- Source lineage
+    SOURCE_FILE         VARCHAR NOT NULL,
+    SOURCE_ROW_NUMBER   INTEGER NOT NULL,
+    FILE_CONTENT_KEY    VARCHAR NOT NULL,
+    FILE_MODIFIED       TIMESTAMP_NTZ,
+    LOAD_TIME           TIMESTAMP_LTZ,
+
+    -- Exception lifecycle
+    STATUS              VARCHAR NOT NULL DEFAULT 'OPEN',
+    FIRST_DETECTED_AT   TIMESTAMP_LTZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    LAST_DETECTED_AT    TIMESTAMP_LTZ NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    RESOLVED_AT         TIMESTAMP_LTZ,
+
+    CONSTRAINT PK_DATA_QUALITY_EXCEPTION
+        PRIMARY KEY (EXCEPTION_KEY),
+
+    CONSTRAINT UQ_DATA_QUALITY_EXCEPTION
+        UNIQUE (
+            TARGET_TABLE,
+            SOURCE_TABLE,
+            SOURCE_FILE,
+            SOURCE_ROW_NUMBER,
+            FILE_CONTENT_KEY,
+            RULE_CODE
+        )
+)
+COMMENT = 'Persistent register of data quality exceptions detected during warehouse processing';
