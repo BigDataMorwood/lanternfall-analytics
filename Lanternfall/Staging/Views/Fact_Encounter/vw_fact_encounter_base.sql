@@ -1,15 +1,20 @@
 use role sysadmin;
 
+use schema LANTERNFALL.STAGING;
 
-CREATE OR REPLACE VIEW LANTERNFALL.STAGING.VW_FACT_ENCOUNTER
+CREATE OR REPLACE VIEW LANTERNFALL.STAGING.VW_FACT_ENCOUNTER_BASE
 COPY GRANTS
 AS
     with cte_encounters as
     (
         select e.* ,
         CONVERT_TIMEZONE('UTC', e.STARTED_AT) AS STARTED_AT_UTC
+        
         FROM LANTERNFALL.RAW.vw_encounter e
-        QUALIFY ROW_NUMBER() OVER
+        QUALIFY 
+            ATTEMPT_ID IS NULL
+            OR TRIM(ATTEMPT_ID) = ''
+            OR ROW_NUMBER() OVER
         (
             PARTITION BY ATTEMPT_ID
             ORDER BY
@@ -39,7 +44,11 @@ AS
         e.started_at,
         e.ended_at,
         timediff(second, e.started_at, e.ended_at) as encounter_length_seconds,
-        
+
+        -- Original source record
+        e.RECORD_DATA,
+
+        -- Source lineage
         e.source_file,
         e.source_row_number,
         e.file_content_key,
@@ -68,4 +77,4 @@ AS
         ON HOUR(e.STARTED_AT_UTC) * 100 + MINUTE(e.STARTED_AT_UTC) = dt.TIME_KEY     
     ;
 
-    select * from LANTERNFALL.STAGING.VW_FACT_ENCOUNTER;
+    select * from LANTERNFALL.STAGING.VW_FACT_ENCOUNTER_BASE;

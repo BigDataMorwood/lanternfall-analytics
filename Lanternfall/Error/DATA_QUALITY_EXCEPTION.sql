@@ -49,3 +49,5 @@ CREATE TABLE IF NOT EXISTS LANTERNFALL.ERROR.DATA_QUALITY_EXCEPTION
         )
 )
 COMMENT = 'Persistent register of data quality exceptions detected during warehouse processing';
+
+

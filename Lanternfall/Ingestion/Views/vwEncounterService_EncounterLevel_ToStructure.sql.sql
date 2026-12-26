@@ -1,5 +1,7 @@
 use role sysadmin;
 
+use schema lanternfall.raw;
+
 -- -- Returns "column names" and explores nested objects
 -- SELECT
 --     REGEXP_REPLACE(F.PATH, '\\[[0-9]+\\]', '[]') AS JSON_PATH,
@@ -18,14 +20,20 @@ COPY GRANTS
 as 
 
     SELECT
-        RAW_DATA:attempt_id::VARCHAR as attempt_id,
-        RAW_DATA:boss_id::VARCHAR as boss_id,
-        RAW_DATA:difficulty::VARCHAR as difficulty,
-        RAW_DATA:outcome::VARCHAR as outcome,
+        AS_VARCHAR(RAW_DATA:attempt_id) as attempt_id,
+        AS_VARCHAR(RAW_DATA:boss_id) as boss_id,
+        AS_VARCHAR(RAW_DATA:difficulty) as difficulty,
+        AS_VARCHAR(RAW_DATA:outcome) as outcome,
         array_size(RAW_DATA:participants) as Count_PARTICIPANTs,
-        RAW_DATA:patch::VARCHAR as patch,
-        TRY_TO_TIMESTAMP_TZ(RAW_DATA:started_at::VARCHAR) as started_at,
-        TRY_TO_TIMESTAMP_TZ(RAW_DATA:ended_at::VARCHAR) as ended_at,
+        AS_VARCHAR(RAW_DATA:patch) as patch,
+        TRY_TO_TIMESTAMP_TZ(
+            AS_VARCHAR(RAW_DATA:started_at)
+            ) as started_at,
+        TRY_TO_TIMESTAMP_TZ(
+            AS_VARCHAR(RAW_DATA:ended_at)
+            ) as ended_at,
+
+        E.RAW_DATA AS RECORD_DATA,
         
         E.SOURCE_FILE,
         E.SOURCE_ROW_NUMBER,
